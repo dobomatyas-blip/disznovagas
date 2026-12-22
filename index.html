@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1c2b57">
 <link rel="icon" href="data:,"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,900,100,1&display=swap">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <canvas id="ink" aria-hidden="true"></canvas>
@@ -138,10 +138,10 @@
 <section data-scene="fust" data-side="R" data-bg="#33241f" data-time="14:30">
   <div class="col">
     <h2>Füst</h2>
-    <p class="did no">Aznap kimaradt</p>
+    <p class="did yes">Idén is megvolt, több körben</p>
     <p>A téli kolbászt hideg füstre akasztják, 10–25 fokra, 2–3 napra. Bükk vagy tölgy adja a füstöt, a gyümölcsfa édesebbre festi. A sonka és a csülök előbb páclébe kerül.</p>
     <blockquote>Hideg füstre csak az a hónap jó, amelyiknek a neve r betűre végződik. <cite>régi szabály; a december átment a vizsgán</cite></blockquote>
-    <figure data-f="arany" class="empty">Hely a füstölőről készült képnek</figure>
+    <figure data-img="9001" data-f="arany">December 22., a második kör. Elöl a kolbász, hátul a vastagja.</figure>
   </div>
 </section>
 
@@ -171,13 +171,27 @@
 
 <section class="last">
   <figure data-img="4347" data-f="arany">Az igazi, 2026. december 19-én</figure>
+</section>
+
+<section class="ido" data-dark aria-labelledby="ido-h">
+  <div class="sordisz" aria-hidden="true"></div>
+  <h2 id="ido-h">Mikor lesz kész?</h2>
+  <p>A vágás napján csak a munka fele készül el. A többit a só, a füst és a türelem végzi.</p>
+  <ul class="jel" id="jel"></ul>
+  <div class="gantt" id="gantt"><div class="skala" aria-hidden="true"></div><ol></ol><div class="ma" aria-hidden="true"><span>ma</span></div></div>
+  <p class="apro">A lépték nem egyenletes: az eleje napokat, a vége heteket mutat. Az idők hagyományos házi értékek, darabmérettől és időjárástól függnek. A naptár a december 19-i vágástól számol.</p>
+  <div class="sordisz" aria-hidden="true"></div>
+</section>
+
+<section class="last foot">
   <a href="#" id="again">Még egyszer, elölről</a>
   <details><summary>Honnan tudjuk?</summary>
-    <p>A szokásokhoz és a számokhoz ezeket olvastuk: <a href="https://www.mek.oszk.hu/15900/15912/15912.pdf">Remete Farkas László: Magyaros és tájjellegű hagyományos kolbászok</a>, <a href="https://www.mek.oszk.hu/15900/15929/15929.pdf">Hurka- és kásafélék</a>, <a href="https://www.mek.oszk.hu/15900/15928/15928.pdf">Prés- és kenő-hurkák</a>, <a href="https://vmek.oszk.hu/02700/02790/html/90.html">Balassa–Ortutay néprajza</a>, <a href="https://teletype.in/@szulok.iparossor/_6iDtBLRsOW">szuloki visszaemlékezés</a>.</p></details>
+    <p>A szokásokhoz és a számokhoz ezeket olvastuk: <a href="https://www.mek.oszk.hu/15900/15912/15912.pdf">Remete Farkas László: Magyaros és tájjellegű hagyományos kolbászok</a>, <a href="https://www.mek.oszk.hu/15900/15929/15929.pdf">Hurka- és kásafélék</a>, <a href="https://www.mek.oszk.hu/15900/15928/15928.pdf">Prés- és kenő-hurkák</a>, <a href="https://vmek.oszk.hu/02700/02790/html/90.html">Balassa–Ortutay néprajza</a>, <a href="https://www.szeged.hu/cikk/sonkak-a-pacban-igy-csinaljuk-meg-husvetra">Sonkák a pácban (szeged.hu)</a>, <a href="https://www.mangalica-szalonna.hu/">mangalica-szalonna</a>, <a href="https://monoripincefalu.eu/pinceetelek,-italok/hazi-fustoles-husok-halak-sajtok-tartositasa-fustolessel">házi füstölés</a>, <a href="https://teletype.in/@szulok.iparossor/_6iDtBLRsOW">szuloki visszaemlékezés</a>.</p></details>
 </section>
 <dialog id="big"><img alt=""><p></p><button type="button">Bezár</button></dialog>
-<script src="ink0.js?v=2"></script>
-<script src="app.js?v=2"></script>
-<script src="ink1.js?v=2" async></script>
+<script src="ink0.js?v=3"></script>
+<script src="app.js?v=3"></script>
+<script src="gantt.js?v=3"></script>
+<script src="ink1.js?v=3" async></script>
 </body>
 </html>
