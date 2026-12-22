@@ -1,21 +1,61 @@
-/* Népi idővonal: a sávok festett virágszalagok, a végükön tulipán nyílik, amikor kész. */
+/* Helyszínek, posztok, termékek népi idővonala + tervező. A szövegek és idők a NAP, HET és R tömbben. */
 (() => {
 const D0 = new Date(2026, 11, 19), DAY = 864e5;
-const T = [0, 1, 2, 3, 5, 14, 28, 42, 70, 99], WT = [1.5, 1, 1, 1, 1.2, 1.3, 1.2, 1.25, 1.35];
-const LAB = ['dec. 19.', '20.', '21.', '22.', '24.', 'jan. 2.', 'jan. 16.', 'jan. 30.', 'febr. 27.', 'húsvét'], RITKA = [2, 3, 6, 8];
+const T = [0, 1, 2, 3, 5, 14, 28, 42, 70, 99], WT = [1.5, 1, 1, 1, 1.2, 1.3, 1.2, 1.25, 1.75];
+const LAB = ['dec. 19.', '20.', '21.', '22.', '24.', 'jan. 2.', 'jan. 16.', 'jan. 30.', 'febr. 27.', 'húsvét'], RITKA = [1, 3, 6, 8];
 const CUM = [0]; WT.forEach(w => CUM.push(CUM.at(-1) + w)); const SUM = CUM.at(-1);
 const pos = d => { d = Math.max(0, Math.min(99, d)); let i = 0; while (i < T.length - 2 && d > T[i + 1]) i++; return (CUM[i] + (d - T[i]) / (T[i + 1] - T[i]) * WT[i]) / SUM; };
-const F = { munka: ['#c22518', 'munka, főzés'], so: ['#2a4a8c', 'só, pác'], fust: ['#d9772a', 'füst'], piheno: ['#3f7a3a', 'pihen, érik'] };
+/* ---------- helyszínek: szín, minta, név ---------- */
+const HELY = {
+  ol: ['#8a7433', 'level', 'Ól'], bonto: ['#c22518', 'sziv', 'Bontó'], muhely: ['#d9772a', 'kereszt', 'Műhely'], konyha: ['#c4901c', 'virag', 'Konyha'],
+  udvar: ['#3f7a3a', 'csiga', 'Udvar'], szoba: ['#8a3560', 'sziv', 'Nagyszoba'], kamra: ['#2a4a8c', 'so', 'Kamra'], fustolo: ['#5b3a2c', 'csiga', 'Füstölő'] };
+/* poszt: [név, ki, mit csinál, sávok [[tól, ig, 'b' ha nincs róla fotó, felirat]], fotók [[idő, kép, felirat]], a szám helye a rajzon [rajz, x, y]] */
+const o = (h, m) => h + m / 60;
+const NAP = [
+  { id: 'ol', rajz: [['ol', 'Két ember a deszkakerítésnél nézi az ólban alvó disznókat']], s: 'Hátul az udvaron, szalmával. Innen indul minden.', be: 'élő disznó', ki: 'a kiválasztott disznó a böllérhez',
+    p: [['Szemle', 'a gazda és a vendégek', 'Megnézik az állatot: egészséges-e, mennyi lehet. Vágás előtti nap már nem kap enni.', [[o(8, 15), o(8, 35)]], [[o(8, 23), 4304, '8:23, az ólban']], [0, 1190, 205]]] },
+  { id: 'bonto', rajz: [['bonto', 'Csempés helyiség: hasított felek lógnak a sínen, ketten darabolnak az asztalnál']], s: 'Csempés, hideg helyiség zöld akasztósínnel, mosható asztallal, mérleggel. Itt esik szét a disznó.', be: 'hasított disznó', ki: 'kolbászhús a műhelybe, főznivaló a konyhába és az udvarra, sonka és szalonna a kamrába',
+    p: [['Böllér', '1 gyakorlott ember, éles késsel és fűrésszel', 'Ízületnél vág, nem csontot tör. Sorrend: fej, lábak, sonkák, lapockák, háj, szalonna, karaj, tarja, oldalas, hasaalja.', [[o(7, 30), o(9, 20)]], [], [0, 1010, 145]],
+      ['Válogató', '1–2 segítő', 'Mindent külön ládába tesz: színhús, zsíros nyesedék, főznivaló, sóznivaló. Lemér és felír mindent.', [[o(8, 0), o(9, 30)]], [[o(8, 44), 4310, '8:44, tele ládák a darálónál']], [0, 1310, 195]]] },
+  { id: 'muhely', rajz: [['daralo', 'Darálás a faasztalnál, mellette szalonnavágás az acélasztalon'], ['toltes', 'Gyúrás a kék kádban, töltés és a kolbászcsiga tekerése az acélasztalon']], s: 'Fűtött, gerendás szoba a konyha mellett. Itt lesz a húsból kolbász. A legtöbb kéz itt kell.', be: 'ládákban a hús és a szalonna', ki: 'kolbász a kamrába, kóstoló az udvarra',
+    p: [['Daráló', '2 ember: az egyik adagol, a másik a ládát figyeli', 'A húst csíkokra vágják, és 4–8 mm-es tárcsán engedik át. A hús legyen hideg, különben kenődik.', [[o(8, 44), o(10, 10)]], [[o(8, 53), 4314, '8:53, megy a daráló']], [0, 470, 135]],
+      ['Szalonnavágó', '1 türelmes ember', 'Lebőrözi a szalonnát, és egyforma kockákra vágja. 7 rész húshoz 3 rész szalonna kell.', [[o(9, 45), o(10, 50)]], [[o(10, 29), 4335, '10:29, szalonnavágás']], [0, 1240, 145]],
+      ['Gyúró', '1–2 erős kar', 'A húst, a szalonnát, a sót, a paprikát, a fokhagymát és a köményt kézzel dolgozza össze, amíg ragad. Sütnek belőle egy falatot, megkóstolják, és utánízesítik.', [[o(10, 25), o(13, 0)]], [[o(10, 33), 4336, '10:33, jön a paprika'], [o(12, 50), 4342, '12:50, gyúrás a kék kádban']], [1, 330, 105]],
+      ['Töltő', '2 ember: az egyik nyomja, a másik vezeti a belet', 'A beáztatott belet a csőre húzzák. Keményre töltik, levegő nélkül. 10 kiló töltelékhez 10–12 méter vékonybél kell.', [[o(12, 35), o(13, 50)]], [[o(12, 50), 4340, '12:50, az első karika'], [o(13, 33), 4349, '13:33, nő a csiga']], [1, 830, 125]],
+      ['Kötöző', '1–2 ember zsineggel', 'A vékony kolbászt párba csavarja, a vastagot két végén elköti. Tűvel kiszúrja a légbuborékot.', [[o(12, 55), o(14, 15)]], [[o(13, 16), 4344, '13:16, kötik a vastagot']], [1, 1390, 125]]] },
+  { id: 'konyha', rajz: [['konyha', 'Zöld kredenc, kockás terítő, két asszony készíti elő a fokhagymát, a tűzhelyen fazekak']], s: 'Zöld kredenc, kockás terítő, tűzhely. Az asszonyok birodalma: ők etetik a csapatot, és ők készítik elő a fűszert.', be: 'hagyma, fokhagyma, tészta, friss hús', ki: 'pucolt fokhagyma a műhelybe, étel a nagyszobába',
+    p: [['Előkészítő', '2–3 ember a nagy asztalnál', 'Fokhagymát és hagymát pucolnak, belet áztatnak, rizst főznek a hurkához.', [[o(8, 0), o(10, 0)]], [[o(8, 44), 4308, '8:44, az asztalnál']], [0, 610, 145]],
+      ['Szakács', '1–2 ember a tűzhelynél', 'Reggel tepsis tészta sül a csapatnak. Aztán hagymás darált hús pirul, délután a toros ételek készülnek.', [[o(8, 20), o(9, 40)], [o(9, 45), o(15, 30)]], [[o(8, 44), 4309, '8:44, a tepsi a sütőben'], [o(9, 27), 4318, '9:27, hagymás darált hús']], [0, 960, 155]]] },
+  { id: 'udvar', rajz: [['udvar', 'Üst a tűz fölött, mellette nagy serpenyőben sül a kolbász és a hurka']], s: 'Kint főnek a nagy, gőzölgő, zsíros dolgok. Tűz, üst, serpenyő, és mindig legyen kéznél víz.', be: 'fejhús, bőrke, belsőség, zsírszalonna, friss kolbász', ki: 'abált hús a hurkához, zsír és pörc a kamrába, sültek a nagyszobába',
+    p: [['Üstös', '1 ember, aki nem mozdul a tűz mellől', 'Puhára abálja a fejhúst, a bőrkét és a belsőséget, 1,5–2,5 óráig. Délután ebben a lében fő készre a hurka.', [[o(9, 30), o(14, 0), 'b']], [], [0, 760, 145]],
+      ['Sütő', '1 ember a nagy serpenyőnél', 'Forró olajban vagy zsírban süti a kolbászt, a hurkát és a pecsenyét a torra.', [[o(13, 45), o(15, 35), 'b']], [], [0, 1340, 195]],
+      ['Zsírsütő', '1 ember hosszú fakanállal', '2–3 centis szalonnakockákat süt kevés vízzel indítva, lassú tűzön, folyton kevergetve. A pörc aranybarnán kész, a zsírt bödönbe szűri.', [[o(12, 0), o(15, 0), 'b']], [], null]] },
+  { id: 'szoba', rajz: [['szoba', 'Hosszú, hímzett abrosszal terített asztal, öten ülnek mögötte, középen a sültestál']], s: 'Hosszú asztal, hímzett abrosz, kályha. Itt nem dolgozik senki.', be: 'minden, ami megsült', ki: 'jóllakott emberek, és kóstoló a szomszédnak',
+    p: [['Tízórai', 'mindenki, aki reggel óta talpon van', 'Tepsis tészta, kenyér, savanyúság, cékla. Aztán vissza a posztra.', [[o(9, 36), o(10, 15)]], [[o(9, 40), 4333, '9:40, a tízórai']], null],
+      ['Tor', 'az egész csapat', 'Sült kolbász és hurka, főtt hús, leveszöldség, pogácsa, bor. A nap itt ér véget.', [[o(15, 30), o(17, 30)]], [[o(15, 37), 4351, '15:37, a sültestál']], [0, 800, 205]]] }];
+const HET = [
+  { id: 'kamra', rajz: [['kamra', 'Rúdon száradó kolbászok, sóval teli teknőben sonka, szalonna, csülök, mellette páclés hordó']], s: 'Hűvös, sötét, szellős hely. Fent a rudakon szárad és pihen, ami töltött. Lent, a sós tálakban érik, ami egyben maradt.', be: 'friss kolbász, sózni való húsok', ki: 'füstre, majd vissza ide, végül az asztalra',
+    p: [['Rudak: kolbász', 'naponta 1 ember ránéz', '1–2 napig szikkad füst előtt. Füst után legalább 2 hétig érik. 2 naponta szellőztetni és átakasztani kell.', [[.6, 2, 0, 'szikkad'], [5, 21, 0, 'érik']], [], [0, 330, 90]],
+      ['Rudak: vastagkolbász', 'ugyanaz az ember', 'Lassabban szárad, ezért 2–3 hónapig marad a rúdon.', [[.6, 3, 0, 'szikkad'], [18, 78, 0, 'érik']], [], [0, 890, 110]],
+      ['Sós tál: szalonna', '1 ember, hetente forgatja', '1 kg szalonnára 20 dkg sót dörzsölnek. 3–4 hétig áll sóban, közben 2–3-szor átforgatják.', [[1, 26, 0, 'sóban']], [], [0, 510, 510]],
+      ['Sós tál, páclé: csülök', 'ugyanaz az ember', '1 kg húsra 5–10 dkg só. 18–20 nap sóban, 8–10 nap páclében.', [[1, 20, 0, 'sóban'], [20, 29, 0, 'páclé']], [], [0, 720, 520]],
+      ['Sós tál, páclé, rúd: sonka', 'a család türelme', '4 hét sóban, 2 hét hideg páclében. Füst előtt egy éjszakára tiszta vízbe teszik. Füst után húsvétig szellőzik.', [[1, 29, 0, 'sóban'], [29, 43, 0, 'páclé'], [50, 98, 0, 'szellőzik']], [], [0, 230, 500]]] },
+  { id: 'fustolo', rajz: [['fustolo', 'Téglafüstölő nyitott vasajtóval, bent kolbászok a rúdon, lent parázs, mellette egy ember rúddal']], s: 'Téglából rakott szekrény vasajtóval. Fent rudak, lent parázs. Egyszerre csak annyi fér be, hogy a darabok ne érjenek össze, ezért körökben megy.', be: 'szikkadt, száraz felületű áru', ki: 'vissza a kamrába érni',
+    p: [['1–2. kör: kolbász', '1 füstölőmester, aki a parazsat őrzi', '2–3 nap hideg füst bükkfával. Láng nem érheti a húst.', [[2, 5]], [[3.4, 9001, 'december 22., a második kör']], [0, 330, 145]],
+      ['Vastagkolbász', 'ugyanő', 'Akár 15 napig hideg füstön.', [[3, 18]], [], null],
+      ['Szalonna, csülök', 'ugyanő', 'Lemossák róla a sót, megszárítják, aztán 2–4 nap füst.', [[26, 32]], [], null],
+      ['Sonka', 'ugyanő', '6–7 nap hideg füst.', [[43, 50]], [], null]] }];
+/* termékek: lépések [helyszín, tól, ig, mit] napokban */
 const R = [
-  ['hurka', 'Hurka', 'megtöltik, 10–25 percig abálják', [['munka', 0, .8]]],
-  ['porc', 'Pörc és zsír', 'kockázzák, lassan kisütik, még melegen kész', [['munka', .1, .95]]],
-  ['kocsonya', 'Kocsonya', 'órákig főzik, éjjel a hidegben dermed', [['munka', .3, 1], ['piheno', 1, 1.6]]],
-  ['disznosajt', 'Disznósajt', 'abálják, aztán 1–2 napig súly alatt áll', [['munka', .1, .9], ['piheno', .9, 2.6]]],
-  ['kolbasz', 'Kolbász', '1–2 nap szikkadás, 2–3 nap hideg füst, legalább 2 hét érés', [['munka', .3, 1], ['piheno', 1, 2], ['fust', 2, 5], ['piheno', 5, 19]]],
-  ['szalonna', 'Szalonna', '3–4 hét a sóban, 2–4 nap füst', [['munka', .3, 1], ['so', 1, 26], ['fust', 26, 30]]],
-  ['csulok', 'Csülök', '18–20 nap só, 8–10 nap páclé, néhány nap füst', [['munka', .3, 1], ['so', 1, 29], ['fust', 29, 32]]],
-  ['vastag', 'Vastagkolbász', 'akár 15 nap füst, aztán 2 hónap érés', [['munka', .5, 1], ['piheno', 1, 3], ['fust', 3, 18], ['piheno', 18, 78]]],
-  ['sonka', 'Sonka', '4 hét só, 2 hét páclé, 6–7 nap füst, húsvétig szellőzik', [['munka', .5, 1], ['so', 1, 43], ['fust', 43, 50], ['piheno', 50, 98]]]];
+  ['hurka', 'Hurka', [['bonto', 0, .2, 'A fejhúst, a bőrkét, a tüdőt, a májat és a vért külön edénybe teszik.'], ['udvar', .2, .45, 'A húsokat puhára abálják, 1,5–2,5 óráig.'], ['muhely', .45, .65, 'Ledarálják, és rizzsel, hagymával, majoránnával összekeverik. Lazán töltik vastagbélbe, mert a rizs dagad.'], ['udvar', .65, .8, 'A lében készre főzik, annyi percig, ahány milliméter vastag. Aztán megsütik.']], 'Hűvösben 3–4 napig áll el, sütve a legjobb.'],
+  ['porc', 'Pörc és zsír', [['bonto', .1, .3, 'Leválasztják a hájat és a puha szalonnát.'], ['muhely', .3, .5, '2–3 centis kockákra vágják.'], ['udvar', .5, .95, 'Üstben, kevés vízzel indítva, lassan kisütik. Tapasztalat szerint 1 kg szalonnából kb. 20 dkg pörc lesz.']], 'A zsírt bödönben, a hideg kamrában tartják.'],
+  ['kocsonya', 'Kocsonya', [['bonto', .2, .4, 'Félreteszik a körmöt, a fület, a farkat és a csülök végét.'], ['konyha', .4, 1, 'Megtisztítják, és hagymával, fokhagymával, borssal órákig gyöngyözve főzik.'], ['kamra', 1, 1.6, 'Tányérokba szedik. Éjjel a hidegben megdermed.']], 'Hidegben néhány napig áll el.'],
+  ['disznosajt', 'Disznósajt', [['bonto', .1, .3, 'Félreteszik a fejhúst, a nyelvet, a bőrkét, és kimossák a gyomrot.'], ['udvar', .3, .6, 'A húsokat puhára abálják.'], ['muhely', .6, .75, 'Felcsíkozzák, fűszerezik, a gyomorba töltik. 2 kilónál ne legyen nagyobb.'], ['udvar', .75, .95, 'Újra átabálják, hogy a közepe is megfőjön.'], ['kamra', .95, 2.6, 'Két deszka közt, súly alatt áll 1–2 napig.']], 'Füstre is tehető, úgy tovább eláll.'],
+  ['kolbasz', 'Kolbász', [['bonto', .1, .35, 'Kiválogatják a lapockát, a nyesedéket és a kemény szalonnát.'], ['muhely', .35, 1, 'Darálják, fűszerezik, gyúrják, vékonybélbe töltik, párba csavarják.'], ['kamra', 1, 2, 'Rúdon szikkad, amíg a héja megszárad.'], ['fustolo', 2, 5, '2–3 nap hideg füst, bükkfával.'], ['kamra', 5, 21, 'Legalább 2 hétig érik, amíg közel a harmadát elveszti a súlyának.']], 'Száraz, hűvös kamrában hónapokig eláll.'],
+  ['szalonna', 'Szalonna', [['bonto', .2, 1, 'A hátszalonnát bőrrel együtt, táblában vágják ki.'], ['kamra', 1, 26, 'Sós tálba kerül: 1 kilóra 20 dkg só, 3–4 hét, közben 2–3-szor forgatják.'], ['fustolo', 26, 30, 'Lemossák, megszárítják, 2–4 napig füstölik.']], 'Felakasztva, hűvösben, egész évben kitart.'],
+  ['csulok', 'Csülök', [['bonto', .2, 1, 'Ízületnél leválasztják a lábakról.'], ['kamra', 1, 29, '18–20 nap sóban, aztán 8–10 nap páclében.'], ['fustolo', 29, 32, 'Lemossák, megszárítják, néhány napig füstölik.']], 'Bablevesbe, főtt káposztába.'],
+  ['vastag', 'Vastagkolbász', [['bonto', .1, .4, 'A legszebb színhúst és kemény szalonnát teszik félre.'], ['muhely', .4, 1, 'Ugyanaz a massza, vastagbélbe töltve, zsineggel elkötve.'], ['kamra', 1, 3, 'Szikkad a rúdon.'], ['fustolo', 3, 18, 'Akár 15 nap hideg füst.'], ['kamra', 18, 78, '2 hónapig érik.']], 'Tavaszra ez marad, ha a vékony elfogyott.'],
+  ['sonka', 'Sonka', [['bonto', .2, 1, 'A hátsó combot formára vágják. A húst nem szurkálják meg.'], ['kamra', 1, 43, '4 hétig áll sóban, aztán 2 hétig hideg páclében: 10 liter víz, 1,5 kg só, fokhagyma, bors, babérlevél.'], ['fustolo', 43, 50, 'Egy éjszaka tiszta vízben ázik, megszárad, aztán 6–7 nap hideg füst.'], ['kamra', 50, 98, 'Húsvétig szellőzik.']], 'Húsvétkor főzik meg és vágják fel.']];
 let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, j = a => (rnd() - .5) * a, f = n => n.toFixed(1);
 const KR = '#fff6e2', INKC = '#2a1410';
 /* kézzel húzott szalag */
@@ -31,20 +71,51 @@ const M = {
 const tulip = (x, y, s) => { const p = (d, c) => `<path d="${d}" fill="${c}" stroke="${INKC}" stroke-width="1.6" stroke-linejoin="round"/>`, X = a => f(x + a * s), Y = a => f(y + a * s);
   return p(`M${X(-.1)} ${Y(.1)}C${X(-.1)} ${Y(-.9)} ${X(.9)} ${Y(-1.25)} ${X(1.75)} ${Y(-1.05)}C${X(1.35)} ${Y(-.55)} ${X(1.3)} ${Y(-.1)} ${X(.6)} ${Y(0)}Z`, '#c22518') + p(`M${X(-.1)} ${Y(-.1)}C${X(-.1)} ${Y(.9)} ${X(.9)} ${Y(1.25)} ${X(1.75)} ${Y(1.05)}C${X(1.35)} ${Y(.55)} ${X(1.3)} ${Y(.1)} ${X(.6)} ${Y(0)}Z`, '#c22518')
     + p(`M${X(0)} ${Y(0)}C${X(.5)} ${Y(-.75)} ${X(1.35)} ${Y(-.45)} ${X(1.95)} ${Y(0)}C${X(1.35)} ${Y(.45)} ${X(.5)} ${Y(.75)} ${X(0)} ${Y(0)}Z`, '#e9b13c') + `<circle cx="${X(.85)}" cy="${f(y)}" r="${f(s * .17)}" fill="${INKC}"/>`; };
-const phase = (k, x0, x1, y, h) => { const s = h * .33, step = s * (k === 'fust' ? 2.3 : k === 'munka' ? 2.2 : 2.35), w = x1 - x0, n = Math.max(w > h * .55 ? 1 : 0, Math.floor((w - s * .7) / step)); let o = `<path d="${ribbon(x0, x1, y, h)}" fill="${F[k][0]}" stroke="${INKC}" stroke-width="1.8" stroke-linejoin="round"/>`; const st = w / Math.max(n, 1), z = Math.min(s, w * .42);
-  for (let i = 0; i < n; i++) o += M[k](x0 + st * (i + .5), y + Math.sin((x0 + st * (i + .5)) / 26) * h * .05, z, i); return o; };
-const $ = q => document.querySelector(q), ol = $('#gantt ol'), sk = $('.skala');
-sk.innerHTML = LAB.map((l, i) => `<span class="${RITKA.includes(i) ? 'r' : ''}" style="left:${pos(T[i]) * 100}%">${l}</span>`).join('');
-$('#jel').innerHTML = Object.entries(F).map(([k, [, n]]) => `<li><svg viewBox="0 0 74 30" aria-hidden="true">${phase(k, 3, 71, 15, 25)}</svg>${n}</li>`).join('') + `<li><svg viewBox="0 0 40 30" style="width:2.5rem" aria-hidden="true">${tulip(2, 15, 11)}</svg>kész</li>`;
-ol.innerHTML = R.map(r => `<li><div class="nev"><img src="g/${r[0]}.webp" alt="" loading="lazy"><b>${r[1]}</b><small>${r[2]}</small></div><div class="sav"><svg aria-hidden="true"></svg></div></li>`).join('');
-const draw = () => { seed = 7; [...ol.children].forEach((li, i) => { const b = li.querySelector('.sav'), W = b.clientWidth, H = b.clientHeight, h = Math.min(H * .46, 40), y = H / 2, ph = R[i][3], x = d => pos(d) * W; if (!W) return;
-    let o = T.map(t => `<path d="M${f(x(t))} ${innerWidth <= 820 ? 6 : -8}V${H + 8}" stroke="${INKC}" stroke-opacity=".13" stroke-width="1.5"/>`).join('');
-    const now = (Date.now() - D0) / DAY; const ma = now < 0 || now > 99 ? '' : `<path d="M${f(x(now))} ${innerWidth <= 820 ? 10 : -14}V${H + (innerWidth <= 820 ? 0 : 14)}" stroke="#c22518" stroke-width="3" stroke-dasharray="7 6"/>`;
-    const end = x(ph.at(-1)[2]), s = h * .56, tx = Math.min(end, W - s * 1.95); ph.forEach(([k, a, c], q) => { const last = q === ph.length - 1; o += phase(k, x(a), Math.max(x(a) + 5, last ? Math.min(x(c), tx + 3) : x(c)), y, h); });
-    li.querySelector('svg').innerHTML = o + tulip(tx, y, s) + ma; });
-  const d = (Date.now() - D0) / DAY, m = $('.ma'); m.hidden = d < 0 || d > 99; if (!m.hidden) { const g = $('#gantt'), b = ol.querySelector('.sav').getBoundingClientRect(); m.style.left = b.left - g.getBoundingClientRect().left + pos(d) * b.width + 'px'; } };
-draw(); new ResizeObserver(draw).observe(ol);
-const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('be'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' }); [...ol.children].forEach(l => io.observe(l));
+M.sziv = M.munka; M.csiga = M.fust; M.level = M.piheno;
+M.kereszt = (x, y, s) => `<path d="M${f(x - s * .55)} ${f(y - s * .55)}l${f(s * 1.1)} ${f(s * 1.1)}m0 ${f(-s * 1.1)}l${f(-s * 1.1)} ${f(s * 1.1)}" stroke="${KR}" stroke-width="${f(s * .3)}" stroke-linecap="round"/>`;
+M.virag = (x, y, s) => [0, 72, 144, 216, 288].map(a => `<circle cx="${f(x + s * .5 * Math.sin(a / 57.3))}" cy="${f(y - s * .5 * Math.cos(a / 57.3))}" r="${f(s * .34)}" fill="${KR}"/>`).join('') + `<circle cx="${f(x)}" cy="${f(y)}" r="${f(s * .24)}" fill="#c22518"/>`;
+const phase = (hely, x0, x1, y, h, halvany) => { const [c, mo] = HELY[hely], s = h * .33, w = x1 - x0, n = Math.max(w > h * .55 ? 1 : 0, Math.floor((w - s * .7) / (s * 2.6))), st = w / Math.max(n, 1), z = Math.min(s, w * .42), d = ribbon(x0, x1, y, h);
+  let p = halvany ? `<path d="${d}" fill="${c}" fill-opacity=".3" stroke="${c}" stroke-width="2.4" stroke-dasharray="8 5"/>` : `<path d="${d}" fill="${c}" stroke="${INKC}" stroke-width="1.8" stroke-linejoin="round"/>`;
+  for (let i = 0; i < n; i++) { const mx = x0 + st * (i + .5); p += M[mo](mx, y + Math.sin(mx / 26) * h * .05, z, i); } return p; };
+const $ = q => document.querySelector(q), papir = matchMedia('print'), mob = () => innerWidth <= 820 && !papir.matches;
+$('#jel').innerHTML = Object.entries(HELY).map(([k, [, , n]]) => `<li><a href="#h-${k}"><svg viewBox="0 0 74 30" aria-hidden="true">${phase(k, 3, 71, 15, 25)}</svg>${n}</a></li>`).join('') + `<li><svg viewBox="0 0 40 30" style="width:2.5rem" aria-hidden="true">${tulip(2, 15, 11)}</svg>kész</li>`;
+/* két lépték: óra és nap */
+const ORA = { pos: h => Math.max(0, Math.min(1, (h - 7.25) / 10.5)), t: [8, 9, 10, 11, 12, 13, 14, 15, 16, 17], l: h => h + ' óra', r: h => h % 2 };
+const NAPOK = { pos, t: T, l: (d, i) => LAB[i], r: (d, i) => RITKA.includes(i) };
+const skala = (K, o = '') => `<div class="skala ${o}" aria-hidden="true"><div>${K.t.map((t, i) => `<span class="${K.r(t, i) ? 'r' : ''}" style="left:${K.pos(t) * 100}%">${K.l(t, i)}</span>`).join('')}</div></div>`;
+const ures = '<div class="sav"><svg aria-hidden="true"></svg></div>';
+const blokk = (H, K) => skala(K) + H.map(h => { let nr = 0; const szam = h.p.map(p => ++nr);
+  const kep = h.rajz.map(([r, alt], i) => `<div class="rajz"><img src="h/${r}.webp" width="1280" height="800" alt="${alt}" loading="lazy">${h.p.map((p, q) => p[5] && p[5][0] === i ? `<i style="left:${p[5][1] / 16}%;top:${p[5][2] / 10}%">${szam[q]}</i>` : '').join('')}</div>`).join('');
+  return `<section class="hely" id="h-${h.id}" style="--c:${HELY[h.id][0]}"><div class="fej ${h.rajz.length > 1 ? 'ketto' : ''}">${kep}<div class="szov"><h4>${HELY[h.id][2]}</h4><p>${h.s}</p><p class="ut"><b>Ide jön:</b> ${h.be}.<br><b>Innen megy:</b> ${h.ki}.</p></div></div>${skala(K, 'papiron')}<ol>${h.p.map((p, q) => `<li><div class="nev"><i>${szam[q]}</i><b>${p[0]}</b><small>${p[1]}</small><p>${p[2]}</p></div>${ures}</li>`).join('')}</ol></section>`; }).join('');
+$('#nap').innerHTML = blokk(NAP, ORA); $('#het').innerHTML = blokk(HET, NAPOK);
+$('#utak').innerHTML = skala(NAPOK) + skala(NAPOK, 'papiron') + `<ol>${R.map((r, i) => `${i === 5 ? `<li class="papiron">${skala(NAPOK, 'papiron')}</li>` : ''}<li><div class="nev kepes"><img src="g/${r[0]}.webp" alt="" loading="lazy"><b>${r[1]}</b><small>${r[3]}</small></div><div>${ures}<ol class="lepes">${r[2].map(l => `<li style="--c:${HELY[l[0]][0]}"><b>${HELY[l[0]][2]}</b> ${l[3]}</li>`).join('')}</ol></div></li>`).join('')}</ol>`;
+const big = $('#big'), nagy = (id, cap) => { big.querySelector('img').src = `img/IMG_${id}.jpg`; big.querySelector('img').alt = cap; big.querySelector('p').textContent = cap; big.showModal(); };
+const sorok = [...NAP.flatMap(h => h.p.map(p => [ORA, p[3].map(b => [h.id, ...b]), p[4], false])), ...HET.flatMap(h => h.p.map(p => [NAPOK, p[3].map(b => [h.id, ...b]), p[4], false])), ...R.map(r => [NAPOK, r[2].map(l => [l[0], l[1], l[2]]), [], true])];
+const savok = [...document.querySelectorAll('.gantt .sav')];
+savok.forEach((b, i) => sorok[i][2].forEach(([t, id, cap]) => { const e = document.createElement('button'); e.type = 'button'; e.className = 'foto'; e.style.left = sorok[i][0].pos(t) * 100 + '%'; e.innerHTML = `<img src="img/IMG_${id}.jpg" alt="" loading="lazy"><span>${cap.split(',')[0].replace('december', 'dec.')}</span>`; e.setAttribute('aria-label', 'Fotó: ' + cap); e.onclick = () => nagy(id, cap); b.append(e); }));
+const draw = () => { seed = 7; const n = (Date.now() - D0) / DAY; savok.forEach((b, i) => { const [K, S, fo, kesz] = sorok[i], W = b.clientWidth, H = b.clientHeight; if (!W) return; const h = Math.min(H * .46, 40), y = fo.length ? h * .62 : H / 2, x = t => K.pos(t) * W;
+    let p = K.t.map(t => `<path d="M${f(x(t))} ${mob() ? 4 : -8}V${H + 8}" stroke="${INKC}" stroke-opacity=".13" stroke-width="1.5"/>`).join('');
+    const s = h * .56, tx = Math.min(x(S.at(-1)[2]), W - s * 1.95);
+    S.forEach(([hely, a, c, bz, fel], q) => { const x1 = kesz && q === S.length - 1 ? Math.min(x(c), tx + 3) : x(c), xa = x(a), xb = Math.max(xa + 6, x1); p += phase(hely, xa, xb, y, h, bz === 'b'); if (fel) p += `<text x="${f(xa + 2)}" y="${f(y + h * .5 + 19)}" class="fel">${fel}</text>`; });
+    if (kesz) p += tulip(tx, y, s); if (K === NAPOK && n >= 0 && n <= 99) p += `<path d="M${f(x(n))} 0V${H}" class="maj" stroke="#c22518" stroke-width="3" stroke-dasharray="7 6"/>`; b.querySelector('svg').innerHTML = p;
+    let el = -1e3; b.querySelectorAll('.foto').forEach((e, q) => { const c = Math.max(x(fo[q][0]), el + 50); e.style.left = c + 'px'; el = c; }); });
+  document.querySelectorAll('.het .skala>div,.utak .skala>div').forEach(d => { let m = d.querySelector('.ma'); if (n < 0 || n > 99) return m && m.remove(); if (!m) { m = document.createElement('span'); m.className = 'ma'; m.textContent = 'ma'; d.append(m); } m.style.left = pos(n) * 100 + '%'; }); };
+draw(); new ResizeObserver(draw).observe($('#utmutato'));
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('be'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' }); savok.forEach(l => io.observe(l));
+/* ---------- tervező ---------- */
+const sz = n => n.toLocaleString('hu', { maximumFractionDigits: n < 3 ? 1 : 0 }), kor = (a, b, e) => sz(a) === sz(b) ? `${sz(a)} ${e}` : `${sz(a)}–${sz(b)} ${e}`, tom = (a, b) => b < 1 ? `${Math.round(a * 100)}–${Math.round(b * 100)} dkg` : kor(a, b, 'kg');
+const su = $('#t-suly'), re = $('#t-resz');
+const terv = () => { const w = +su.value, r = re.value / 100, h0 = w * .41, h1 = w * .455, K = (h0 + h1) / 2 * r / .7, U0 = w * .1, U1 = w * .14, U = (U0 + U1) / 2, z0 = w * .21, z1 = w * .26, bel = K * 1.1;
+  $('#t-sulyv').textContent = w + ' kg'; $('#t-reszv').textContent = re.value + '%';
+  const tb = (c, x) => `<table><caption>${c}</caption><tbody>${x.map(([a, b, d]) => `<tr><th>${a}</th><td>${b}${d ? `<small>${d}</small>` : ''}</td></tr>`).join('')}</tbody></table>`;
+  $('#t-ki').innerHTML = tb('Mennyi lesz belőle', [['Hasított súly', kor(w * .75, w * .8, 'kg')], ['Színhús', kor(h0, h1, 'kg')], ['Szalonna és zsír', kor(z0, z1, 'kg')], ['Kolbász töltve', 'kb. ' + sz(K) + ' kg', `ebből ${sz(K * .3)} kg szalonna; szárazon kb. ${sz(K * .68)} kg`], ['Hurka', kor(U0, U1, 'kg')]])
+    + tb('Kolbászhoz', [['Só', tom(K * .02, K * .024)], ['Édes paprika', tom(K * .015, K * .02)], ['Csípős paprika', tom(K * .005, K * .01)], ['Fokhagyma', tom(K * .003, K * .005)], ['Őrölt kömény', tom(K * .002, K * .003)], ['Vékonybél', kor(K, K * 1.2, 'méter'), bel > 14 ? `a disznó 13–15 métert ad, a többit vedd meg` : 'a disznó saját bele elég lehet (13–15 méter)']])
+    + tb('Hurkához', [['Nyers rizs', tom(U * .15, U * .2)], ['Vöröshagyma', tom(U * .08, U * .12)], ['Só', tom(U * .018, U * .02)], ['Bors', tom(U * .003, U * .0035)], ['Majoránna', `kb. ${Math.max(1, Math.round(U * .25))} dkg`], ['Vastagbél', kor(U / 1.3, U / .8, 'méter'), 'a disznó 4–5 métert ad']])
+    + tb('Sózáshoz és emberek', [['Szalonnára', '20 dkg só / kg'], ['Sonkára, csülökre', '5–10 dkg só / kg'], ['Páclé', '10 l víz, 1,5 kg só'], ['Dolgos felnőtt', w <= 120 ? '4–6 fő' : w <= 160 ? '5–7 fő' : 'legalább 7 fő', w > 160 ? 'a mi becslésünk' : ''], ['Idő', '10–12 óra', 'a vágástól a takarításig']]); };
+su.oninput = re.oninput = terv; terv();
+/* papírra: ugyanez táblázatban, minden súlyra */
+$('#t-papir').innerHTML = `<table><caption>Más súlyú disznóhoz (a hús 40%-ából kolbász)</caption><thead><tr>${['Élősúly', 'Színhús', 'Szalonna, zsír', 'Kolbász', 'Só hozzá', 'Édes paprika', 'Vékonybél', 'Hurka'].map(x => `<td>${x}</td>`).join('')}</tr></thead><tbody>${[100, 120, 140, 160, 180, 200].map(w => { const K = w * .4325 * .4 / .7;
+  return `<tr>${[w + ' kg', kor(w * .41, w * .455, 'kg'), kor(w * .21, w * .26, 'kg'), 'kb. ' + sz(K) + ' kg', tom(K * .02, K * .024), tom(K * .015, K * .02), kor(K, K * 1.2, 'm'), kor(w * .1, w * .14, 'kg')].map(x => `<td>${x}</td>`).join('')}</tr>`; }).join('')}</tbody></table>`;
 /* virágos szegély a rész tetején és alján */
 seed = 3; const leaf = (x, y, a) => `<path transform="translate(${x} ${y}) rotate(${a})" d="M0 0Q8 -11 25 -6Q17 7 0 0Z" fill="#3f7a3a" stroke="${INKC}" stroke-width="1.4"/>`;
 const bord = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 74" width="240" height="74"><path d="M0 37C30 12 60 12 90 37S150 62 180 37S225 25 240 37" fill="none" stroke="#3f7a3a" stroke-width="4"/>${leaf(18, 24, -50)}${leaf(100, 46, 60)}${leaf(140, 52, -20)}${leaf(205, 27, 40)}${leaf(224, 30, -60)}<g transform="rotate(-90 60 40)">${tulip(56, 40, 15)}</g><g transform="rotate(90 165 34)">${tulip(161, 34, 13)}</g>${[0, 72, 144, 216, 288].map(a => `<circle cx="${f(112 + 8 * Math.cos(a / 57.3))}" cy="${f(20 + 8 * Math.sin(a / 57.3))}" r="6" fill="#2a4a8c" stroke="${INKC}" stroke-width="1.3"/>`).join('')}<circle cx="112" cy="20" r="4.500" fill="#e9b13c" stroke="${INKC}"/><path d="M0 3H240M0 71H240" stroke="#c22518" stroke-width="3" stroke-dasharray="9 6"/></svg>`;

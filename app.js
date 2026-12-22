@@ -39,7 +39,7 @@ const PROD = [
 const labC = $('#lab-cuts'), labP = $('#lab-prod'), note = $('.note');
 let active = -1;
 const setActive = k => { if (k === active) return; active = k; $$('button', labC).concat($$('button', labP)).forEach(b => b.classList.toggle('act', +b.dataset.k === k));
-  if (k >= 0) { const [n, t, d] = PROD[k]; note.innerHTML = `<b>${n}</b>${t}` + (d === undefined ? '' : `<span class="did ${d ? 'yes' : 'no'}">${d ? 'idén is készült' : 'idén kimaradt'}</span>`); } };
+  if (k >= 0) { const [n, t, d] = PROD[k]; note.innerHTML = `<b>${n}</b>${t}` + (d === undefined ? '' : `<span class="did ${d ? 'yes' : 'no'}">${d ? 'idén is készült' : 'erről idén nincs fotó'}</span>`); } };
 NAMES.forEach((n, k) => { for (const [box, h] of [[labC, n], [labP, `${PROD[k][0]}<small>${n}</small>`]]) { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.innerHTML = h; b.onclick = b.onfocus = b.onpointerenter = () => setActive(k); box.append(b); } });
 const touch = matchMedia('(hover:none)').matches;
 $('.hint').textContent = touch ? 'Koppints egy darabra!' : 'Vidd az egeret a darabokra!';
